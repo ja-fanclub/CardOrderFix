@@ -40,3 +40,22 @@ if type(self.sort_id) == 'number' and self.sort_id > (G.sort_id or 0) then
 end
 '''
 match_indent = true
+
+# 3. Identical cards in hand are ordered by unique_val, which comes from an object counter
+#    that isn't saved. Derive it from sort_id instead, so they stay in creation order.
+[[patches]]
+[patches.pattern]
+target = "card.lua"
+pattern = "self.unique_val = 1-self.ID/1603301"
+position = "at"
+payload = "self.unique_val = 1-self.sort_id/1603301"
+match_indent = true
+
+# Placed after the line where Steamodded restores its own saved unique_val.
+[[patches]]
+[patches.pattern]
+target = "card.lua"
+pattern = "self.pinned = cardTable.pinned"
+position = "after"
+payload = "self.unique_val = 1-self.sort_id/1603301"
+match_indent = true

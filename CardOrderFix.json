@@ -1,0 +1,14 @@
+{
+  "id": "cardorderfix",
+  "name": "CardOrderFix",
+  "display_name": "Card Order Reload Fix",
+  "author": ["Local"],
+  "description": "Fork of SortIdFix. Keeps G.sort_id above all saved cards when continuing or reloading a run, and keeps identical cards in hand in creation order (unique_val).",
+  "prefix": "cardorderfix",
+  "main_file": "mod.lua",
+  "badge_colour": "4ECDC4",
+  "badge_text_colour": "111827",
+  "priority": 10,
+  "version": "1.1.0",
+  "dependencies": []
+}
