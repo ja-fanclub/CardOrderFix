@@ -1,0 +1,1 @@
+-- SortIdFix: all logic is applied cleanly via Lovely patches in lovely.toml.

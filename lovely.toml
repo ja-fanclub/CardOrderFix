@@ -1,0 +1,42 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 10
+
+# 1. Pre-scan all saved cardAreas (including deferred shop_jokers/vouchers/boosters)
+#    before any card is instantiated during Continue, raising G.sort_id >= max saved sort_id.
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+pattern = "local cardAreas = saveTable.cardAreas"
+position = "after"
+payload = '''
+if type(cardAreas) == 'table' then
+    local _max_sid = G.sort_id or 0
+    for _, _area_tbl in pairs(cardAreas) do
+        if type(_area_tbl) == 'table' and type(_area_tbl.cards) == 'table' then
+            for _, _ct in pairs(_area_tbl.cards) do
+                if type(_ct) == 'table' and type(_ct.sort_id) == 'number' and _ct.sort_id > _max_sid then
+                    _max_sid = _ct.sort_id
+                end
+            end
+        end
+    end
+    G.sort_id = _max_sid
+end
+'''
+match_indent = true
+
+# 2. Safety net inside Card:load(): whenever any card restores a saved sort_id,
+#    keep G.sort_id >= self.sort_id so future cards always receive strictly higher sort_ids.
+[[patches]]
+[patches.pattern]
+target = "card.lua"
+pattern = "self.sort_id = cardTable.sort_id"
+position = "after"
+payload = '''
+if type(self.sort_id) == 'number' and self.sort_id > (G.sort_id or 0) then
+    G.sort_id = self.sort_id
+end
+'''
+match_indent = true
